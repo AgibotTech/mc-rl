@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+*.egg-info/
+*.egg
+
+*.pt
+*.pth
+*.onnx
+# 随仓部署模型与上游 unitree_rl_lab 示例模型需要入库
+!x2_deploy_pkg/models/*.onnx
+!third_party/unitree_rl_lab/deploy/robots/**/exported/policy.onnx
+
+logs/
+outputs/
+
+*.log
+
+*.so
+*.o
