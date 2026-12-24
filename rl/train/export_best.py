@@ -128,9 +128,10 @@ def print_iter_summary(tag_map, step, max_iterations):
 
 
 def pick_best(log_dir, top_n=5, smooth_window=5, show_iter=None):
-    from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
+    from tensorboard.backend.event_processing.event_accumulator import EventAccumulator, SCALARS
 
-    ea = EventAccumulator(log_dir)
+    # Downsampling can drop a checkpoint's reward or change its smoothing window.
+    ea = EventAccumulator(log_dir, size_guidance={SCALARS: 0})
     ea.Reload()
 
     if "Train/mean_reward" not in ea.Tags().get("scalars", []):
