@@ -153,20 +153,15 @@ def pick_best(log_dir, top_n=5, smooth_window=5, show_iter=None):
     else:
         rewards_sm = rewards
 
-    # Only consider iters that have a matching .pt file
-    available = set()
-    for fname in os.listdir(log_dir):
-        if fname.startswith("model_") and fname.endswith(".pt"):
-            try:
-                it = int(fname[len("model_"):-len(".pt")])
-                available.add(it)
-            except ValueError:
-                pass
-
-    mask = np.isin(steps, list(available))
+    # Match the exact path used for export. A directory or a differently
+    # padded filename cannot be loaded as model_<step>.pt.
+    with os.scandir(log_dir) as entries:
+        available = {entry.name for entry in entries if entry.is_file()}
+    mask = np.array([f"model_{step}.pt" in available for step in steps], dtype=bool)
+    mask &= np.isfinite(rewards) & np.isfinite(rewards_sm)
     if not mask.any():
-        print("WARNING: No .pt checkpoints found matching log steps. Showing all steps.")
-        mask = np.ones(len(steps), dtype=bool)
+        print("ERROR: No checkpoint file matches a step with finite raw and smoothed rewards.")
+        sys.exit(1)
 
     valid_steps = steps[mask]
     valid_rewards_sm = rewards_sm[mask]
