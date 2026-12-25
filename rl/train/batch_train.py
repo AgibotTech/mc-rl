@@ -121,18 +121,7 @@ def run_training():
     return result.returncode
 
 
-def main():
-    log("=" * 60)
-    log("Batch Training for Gait Refinement")
-    log(f"Experiments: {len(EXPERIMENTS)}")
-    log(f"Max iterations per experiment: {MAX_ITER}")
-    log(f"Estimated total time: {len(EXPERIMENTS) * 15}h")
-    log("=" * 60)
-
-    backup = CFG_FILE.with_suffix(".py.bak")
-    shutil.copy2(CFG_FILE, backup)
-    log(f"Config backed up to {backup}")
-
+def run_experiments():
     results = []
     for i, exp in enumerate(EXPERIMENTS):
         log("")
@@ -154,8 +143,25 @@ def main():
         status = "OK" if retcode == 0 else f"FAIL(rc={retcode})"
         results.append((exp["name"], status, f"{elapsed_h:.1f}h"))
         log(f"  Experiment {exp['name']} finished: {status} in {elapsed_h:.1f}h")
+    return results
 
-    shutil.copy2(backup, CFG_FILE)
+
+def main():
+    log("=" * 60)
+    log("Batch Training for Gait Refinement")
+    log(f"Experiments: {len(EXPERIMENTS)}")
+    log(f"Max iterations per experiment: {MAX_ITER}")
+    log(f"Estimated total time: {len(EXPERIMENTS) * 15}h")
+    log("=" * 60)
+
+    backup = CFG_FILE.with_suffix(".py.bak")
+    shutil.copy2(CFG_FILE, backup)
+    log(f"Config backed up to {backup}")
+
+    try:
+        results = run_experiments()
+    finally:
+        shutil.copy2(backup, CFG_FILE)
     log("")
     log("=" * 60)
     log("Config restored to original.")
